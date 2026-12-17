@@ -57,11 +57,11 @@ def main():
     tp, bp = final["tf_pred"], final["b_pred"]
 
     # speed: 1,000 test reviews; TF-IDF on CPU; DistilBERT on GPU and on CPU (200 reviews, scaled)
-    sample = xte[:1000]
+    sample = xte[np.random.default_rng(1).choice(len(xte), 1000, replace=False)]
     t = time.time(); tf.predict(sample); tf_ms = (time.time() - t)
     t = time.time(); bert.predict_proba(tok, bm, sample, dev); b_gpu = (time.time() - t)
     bm_cpu = bm.to("cpu")
-    t = time.time(); bert.predict_proba(tok, bm_cpu, xte[:200], "cpu", bs=32); b_cpu = (time.time() - t) * 5
+    t = time.time(); bert.predict_proba(tok, bm_cpu, sample[:200], "cpu", bs=32); b_cpu = (time.time() - t) * 5
     bm = bm_cpu.to(dev)
     with tempfile.TemporaryDirectory() as d:
         pickle.dump(tf, open(Path(d) / "tf.pkl", "wb")); tf_mb = (Path(d) / "tf.pkl").stat().st_size / 1e6
@@ -79,7 +79,9 @@ def main():
     for name in ["< 150 words", "150-300", "300-500", "500+ words"]:
         m = np.array([length_bucket(w) == name for w in words])
         buckets[name] = {"n": int(m.sum()), "tfidf": acc(tp[m], yte[m]), "distilbert": acc(bp[m], yte[m])}
-    tok_lens = np.array([len(tok(t, truncation=False)["input_ids"]) for t in xte[:5000]])
+    # the test set is sorted by label, so measure on a random sample, not the first rows
+    sample_idx = np.random.default_rng(0).choice(len(xte), 5000, replace=False)
+    tok_lens = np.array([len(tok(t, truncation=False)["input_ids"]) for t in xte[sample_idx]])
     truncated_share = round(float((tok_lens > 256).mean()), 3)
     probe_x = np.array([p[0] for p in PROBES], dtype=object); probe_y = np.array([p[1] for p in PROBES])
     probes = [{"text": t, "label": int(y), "tfidf": int(a), "distilbert": int(b)}
