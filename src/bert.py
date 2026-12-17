@@ -9,6 +9,8 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
+from src.data import head_tail_ids
+
 MODEL = "distilbert-base-uncased"
 
 
@@ -19,19 +21,33 @@ def load(device):
     return tok, model
 
 
-def batches(tok, texts, labels=None, max_len=256, bs=16, shuffle=False, seed=0):
+def encode(tok, texts, max_len=256, strategy="head"):
+    if strategy == "head":
+        return tok(list(texts), truncation=True, max_length=max_len, padding=True, return_tensors="pt")
+    ids = [[tok.cls_token_id] + head_tail_ids(x, max_len) + [tok.sep_token_id]
+           for x in tok(list(texts), add_special_tokens=False, truncation=False)["input_ids"]]
+    width = max(len(x) for x in ids)
+    input_ids = torch.full((len(ids), width), tok.pad_token_id, dtype=torch.long)
+    mask = torch.zeros((len(ids), width), dtype=torch.long)
+    for i, x in enumerate(ids):
+        input_ids[i, :len(x)] = torch.tensor(x)
+        mask[i, :len(x)] = 1
+    return {"input_ids": input_ids, "attention_mask": mask}
+
+
+def batches(tok, texts, labels=None, max_len=256, bs=16, shuffle=False, seed=0, strategy="head"):
     idx = np.arange(len(texts))
     if shuffle:
         idx = np.random.default_rng(seed).permutation(idx)
     for i in range(0, len(idx), bs):
         j = idx[i:i + bs]
-        enc = tok(list(texts[j]), truncation=True, max_length=max_len, padding=True, return_tensors="pt")
+        enc = encode(tok, texts[j], max_len, strategy)
         if labels is not None:
             enc["labels"] = torch.tensor(labels[j])
         yield enc
 
 
-def train(texts, labels, device, epochs=1, lr=3e-5, bs=16, max_len=256, seed=0, log=print):
+def train(texts, labels, device, epochs=1, lr=3e-5, bs=16, max_len=256, seed=0, log=print, strategy="head"):
     torch.manual_seed(seed)
     tok, model = load(device)
     steps = epochs * ((len(texts) + bs - 1) // bs)
@@ -42,7 +58,7 @@ def train(texts, labels, device, epochs=1, lr=3e-5, bs=16, max_len=256, seed=0, 
     model.train()
     t0, step = time.time(), 0
     for ep in range(epochs):
-        for enc in batches(tok, texts, labels, max_len, bs, shuffle=True, seed=seed + ep):
+        for enc in batches(tok, texts, labels, max_len, bs, shuffle=True, seed=seed + ep, strategy=strategy):
             enc = {k: v.to(device) for k, v in enc.items()}
             with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=device == "cuda"):
                 loss = model(**enc).loss
@@ -58,10 +74,10 @@ def train(texts, labels, device, epochs=1, lr=3e-5, bs=16, max_len=256, seed=0, 
 
 
 @torch.no_grad()
-def predict_proba(tok, model, texts, device, max_len=256, bs=64):
+def predict_proba(tok, model, texts, device, max_len=256, bs=64, strategy="head"):
     model.eval()
     out = []
-    for enc in batches(tok, texts, None, max_len, bs):
+    for enc in batches(tok, texts, None, max_len, bs, strategy=strategy):
         enc = {k: v.to(device) for k, v in enc.items()}
         with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=device == "cuda"):
             logits = model(**enc).logits.float()

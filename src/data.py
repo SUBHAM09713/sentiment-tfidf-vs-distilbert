@@ -56,3 +56,13 @@ PROBES = [
     ("Terrible.", 0),
     ("Wonderful.", 1),
 ]
+
+
+def head_tail_ids(ids, max_len=256):
+    """Keep the first and last tokens of a long text instead of only the first.
+    `ids` excludes [CLS]/[SEP]; two slots are left for them."""
+    room = max_len - 2
+    if len(ids) <= room:
+        return list(ids)
+    head = room // 2
+    return list(ids[:head]) + list(ids[len(ids) - (room - head):])

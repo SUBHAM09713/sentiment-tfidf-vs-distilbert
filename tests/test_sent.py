@@ -30,3 +30,12 @@ def test_tfidf_learns_and_exposes_words():
     assert (m.predict(np.array(["wonderful", "terrible"], dtype=object)) == [1, 0]).all()
     w = top_words(m, k=3)
     assert set(w["positive"]) & {"wonderful", "brilliant", "loved"} and set(w["negative"]) & {"terrible", "boring", "awful"}
+
+
+def test_head_tail_keeps_both_ends():
+    from src.data import head_tail_ids
+    assert head_tail_ids(list(range(10)), max_len=256) == list(range(10))
+    ids = list(range(1000))
+    kept = head_tail_ids(ids, max_len=256)
+    assert len(kept) == 254
+    assert kept[:127] == list(range(127)) and kept[-127:] == list(range(873, 1000))
