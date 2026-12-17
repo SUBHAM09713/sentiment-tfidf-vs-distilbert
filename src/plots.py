@@ -23,11 +23,18 @@ def make_all(root):
 
     b = m["accuracy_by_length"]
     names = list(b)
-    fig, ax = plt.subplots(figsize=(6.5, 3.4), dpi=120)
-    x = range(len(names))
-    ax.bar([i - 0.2 for i in x], [100 * b[k]["tfidf"] for k in names], 0.4, label="TF-IDF")
-    ax.bar([i + 0.2 for i in x], [100 * b[k]["distilbert"] for k in names], 0.4, label="DistilBERT")
-    ax.set_xticks(list(x)); ax.set_xticklabels([f"{k}\n(n={b[k]['n']:,})" for k in names], fontsize=8)
-    lo = min(min(b[k]["tfidf"], b[k]["distilbert"]) for k in names) * 100
+    series = [("TF-IDF", [b[k]["tfidf"] for k in names]),
+              ("DistilBERT, first 256 tokens", [b[k]["distilbert"] for k in names])]
+    ht = root / "results" / "head_tail.json"
+    if ht.exists():   # follow-up experiment (src/head_tail.py)
+        h = json.loads(ht.read_text())["accuracy_by_length"]
+        series.append(("DistilBERT, first 127 + last 127 tokens", [h[k]["distilbert_head_tail"] for k in names]))
+    fig, ax = plt.subplots(figsize=(6.8, 3.6), dpi=120)
+    w = 0.8 / len(series)
+    for s_i, (label, vals) in enumerate(series):
+        ax.bar([i - 0.4 + w * (s_i + 0.5) for i in range(len(names))], [100 * v for v in vals], w, label=label)
+    ax.set_xticks(list(range(len(names)))); ax.set_xticklabels([f"{k}\n(n={b[k]['n']:,})" for k in names], fontsize=8)
+    lo = min(min(v) for _, v in series) * 100
     ax.set(ylim=(lo - 3, 100), ylabel="test accuracy (%)", title="Accuracy by review length")
-    ax.legend(frameon=False); ax.grid(axis="y", alpha=.3); fig.tight_layout(); fig.savefig(a / "accuracy_by_length.png"); plt.close(fig)
+    ax.legend(frameon=False, fontsize=8, loc="upper right"); ax.grid(axis="y", alpha=.3)
+    fig.tight_layout(); fig.savefig(a / "accuracy_by_length.png"); plt.close(fig)

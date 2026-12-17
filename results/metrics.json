@@ -1,0 +1,183 @@
+{
+  "device": "cuda",
+  "learning_curve": [
+    {
+      "train_size": 500,
+      "tfidf_test_acc": 0.8204,
+      "tfidf_C": 16,
+      "tfidf_train_sec": 1.8,
+      "distilbert_test_acc": 0.8623,
+      "distilbert_epochs": 4,
+      "distilbert_train_sec": 23.6
+    },
+    {
+      "train_size": 2000,
+      "tfidf_test_acc": 0.8625,
+      "tfidf_C": 16,
+      "tfidf_train_sec": 4.4,
+      "distilbert_test_acc": 0.8864,
+      "distilbert_epochs": 3,
+      "distilbert_train_sec": 67.8
+    },
+    {
+      "train_size": 22500,
+      "tfidf_test_acc": 0.9032,
+      "tfidf_C": 8,
+      "tfidf_train_sec": 16.4,
+      "distilbert_test_acc": 0.9142,
+      "distilbert_epochs": 2,
+      "distilbert_train_sec": 511.0
+    }
+  ],
+  "speed_and_size": {
+    "tfidf_sec_per_1000_cpu": 1.5,
+    "distilbert_sec_per_1000_gpu": 2.68,
+    "distilbert_sec_per_1000_cpu": 118.4,
+    "tfidf_model_mb": 9.6,
+    "distilbert_model_mb_fp32": 267.8,
+    "distilbert_params": 66955010
+  },
+  "agreement_on_test": {
+    "both_right": 21427,
+    "only_tfidf_right": 1154,
+    "only_distilbert_right": 1428,
+    "both_wrong": 991
+  },
+  "accuracy_by_length": {
+    "< 150 words": {
+      "n": 10096,
+      "tfidf": 0.9079,
+      "distilbert": 0.9367
+    },
+    "150-300": {
+      "n": 9565,
+      "tfidf": 0.9017,
+      "distilbert": 0.9248
+    },
+    "300-500": {
+      "n": 3488,
+      "tfidf": 0.8945,
+      "distilbert": 0.8598
+    },
+    "500+ words": {
+      "n": 1851,
+      "tfidf": 0.9022,
+      "distilbert": 0.839
+    }
+  },
+  "share_of_reviews_over_256_tokens": 0.412,
+  "probes": [
+    {
+      "text": "Not bad at all, I actually enjoyed it.",
+      "label": 1,
+      "tfidf": 1,
+      "distilbert": 1
+    },
+    {
+      "text": "I expected to hate this film, but I loved every minute.",
+      "label": 1,
+      "tfidf": 1,
+      "distilbert": 1
+    },
+    {
+      "text": "The actors are famous and the budget was huge, yet it is boring from start to finish.",
+      "label": 0,
+      "tfidf": 0,
+      "distilbert": 0
+    },
+    {
+      "text": "Brilliant cast, beautiful music, and a story that goes absolutely nowhere.",
+      "label": 0,
+      "tfidf": 1,
+      "distilbert": 1
+    },
+    {
+      "text": "Not a single good scene in two hours.",
+      "label": 0,
+      "tfidf": 0,
+      "distilbert": 0
+    },
+    {
+      "text": "I wouldn't call it a masterpiece, but it's a solid, fun watch.",
+      "label": 1,
+      "tfidf": 1,
+      "distilbert": 1
+    },
+    {
+      "text": "Oh great, another two hours of my life I will never get back.",
+      "label": 0,
+      "tfidf": 1,
+      "distilbert": 1
+    },
+    {
+      "text": "It's not perfect, but I'd happily watch it again.",
+      "label": 1,
+      "tfidf": 1,
+      "distilbert": 1
+    },
+    {
+      "text": "Everyone says this is the best movie of the year. They are wrong.",
+      "label": 0,
+      "tfidf": 1,
+      "distilbert": 1
+    },
+    {
+      "text": "The first half drags, but the ending is so good it makes up for everything.",
+      "label": 1,
+      "tfidf": 1,
+      "distilbert": 1
+    },
+    {
+      "text": "Terrible.",
+      "label": 0,
+      "tfidf": 0,
+      "distilbert": 0
+    },
+    {
+      "text": "Wonderful.",
+      "label": 1,
+      "tfidf": 1,
+      "distilbert": 1
+    }
+  ],
+  "probe_accuracy": {
+    "tfidf": 0.75,
+    "distilbert": 0.75
+  },
+  "tfidf_top_words": {
+    "negative": [
+      "worst",
+      "bad",
+      "awful",
+      "boring",
+      "the worst",
+      "poor",
+      "waste",
+      "terrible",
+      "poorly",
+      "worse",
+      "dull",
+      "horrible",
+      "nothing",
+      "no",
+      "unfortunately"
+    ],
+    "positive": [
+      "great",
+      "excellent",
+      "perfect",
+      "wonderful",
+      "amazing",
+      "today",
+      "best",
+      "the best",
+      "superb",
+      "love",
+      "fun",
+      "loved",
+      "brilliant",
+      "favorite",
+      "enjoyable"
+    ]
+  }
+}

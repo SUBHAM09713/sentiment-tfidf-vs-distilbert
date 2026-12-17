@@ -5,7 +5,7 @@
 2. Speed and size: training time, prediction time per 1,000 reviews, model size.
 3. Error analysis on the full-data models: agreement, accuracy by review length, probes.
 
-Usage:  python -m src.run
+Usage:  python -m src.run   (then python -m src.head_tail for the truncation follow-up)
 """
 
 import json
